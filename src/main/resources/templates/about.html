@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('About StayEase')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('about')}"></nav>
+
+<section class="bg-dark text-white py-5" style="background: linear-gradient(120deg, #0B1F3A, #14325B);">
+    <div class="container py-3">
+        <span class="se-pill-gold mb-3">Our Story</span>
+        <h1 class="display-5 fw-bold">Crafting Memorable Stays Across India</h1>
+        <p class="lead text-white-50 mb-0" style="max-width: 680px;">
+            StayEase brings together curated luxury properties, real-time room inventory, and transparent pricing inside a modern Java &amp; Spring Boot platform.
+        </p>
+    </div>
+</section>
+
+<main class="container py-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+            <img src="/images/hotel-jaipur.jpg" alt="StayEase Heritage" class="img-fluid rounded-4 shadow">
+        </div>
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-3">Built for Seamless Hospitality</h2>
+            <p class="text-muted">
+                Whether booking a serene beach villa in Goa, a royal sandstone haveli in Jaipur, or an executive suite in Bengaluru, StayEase guarantees real-time availability checks, instant confirmation codes, and full reservation control from your dashboard.
+            </p>
+            <div class="row g-3 mt-3">
+                <div class="col-6">
+                    <div class="se-stat-card text-center">
+                        <div class="fs-2 fw-bold text-primary" th:text="${totalHotels}">5</div>
+                        <div class="small text-muted">Curated Luxury Hotels</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="se-stat-card text-center">
+                        <div class="fs-2 fw-bold text-warning" th:text="${totalRooms}">12</div>
+                        <div class="small text-muted">Signature Room Types</div>
+                    </div>
+                </div>
+            </div>
+            <a th:href="@{/hotels}" class="btn btn-gold mt-4 px-4 py-2">Explore Our Hotels</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

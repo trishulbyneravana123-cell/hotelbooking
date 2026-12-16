@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Contact Us')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('contact')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="text-white py-5" style="background: linear-gradient(120deg, #0B1F3A, #14325B);">
+    <div class="container py-2">
+        <span class="se-pill-gold mb-2">Concierge Support</span>
+        <h1 class="display-5 fw-bold">Get in Touch with StayEase</h1>
+        <p class="text-white-50 mb-0">Our hospitality specialists are available 24/7 for group bookings, airport transfers, and special requests.</p>
+    </div>
+</section>
+
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="se-card p-4 h-100">
+                <h4 class="font-display fw-bold mb-4">Headquarters &amp; Helpdesk</h4>
+                <div class="d-flex gap-3 mb-4">
+                    <span class="se-stat-icon"><i class="bi bi-geo-alt"></i></span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Corporate Office</h6>
+                        <p class="small text-muted mb-0">12 Residency Road, Indiranagar, Bengaluru 560038</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mb-4">
+                    <span class="se-stat-icon"><i class="bi bi-telephone"></i></span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Reservations Desk</h6>
+                        <p class="small text-muted mb-0">+91 80 4567 8900 (24/7 Toll-Free Concierge)</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <span class="se-stat-icon"><i class="bi bi-envelope"></i></span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email Support</h6>
+                        <p class="small text-muted mb-0">concierge@stayease.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="se-card p-4 p-md-5">
+                <h4 class="font-display fw-bold mb-3">Send a Concierge Inquiry</h4>
+                <form th:action="@{/contact}" method="post" class="row g-3" data-loading="true">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Your Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Aarav Sharma" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Subject</label>
+                        <input type="text" name="subject" class="form-control" placeholder="Group booking / Special arrangement" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Message</label>
+                        <textarea name="message" rows="4" class="form-control" placeholder="Tell us how we can make your stay extraordinary..." required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-gold px-4 py-2">
+                            <i class="bi bi-send me-2"></i>Send Inquiry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="text-white py-4" style="background: linear-gradient(120deg, #0B1F3A, #14325B);">
+    <div class="container py-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="se-pill-gold mb-2">Guest Portal</span>
+            <h1 class="fw-bold mb-1">Welcome back, <span th:text="${user.fullName}">Guest</span></h1>
+            <p class="text-white-50 mb-0 small">
+                <i class="bi bi-envelope me-1"></i><span th:text="${user.email}">email</span> ·
+                <i class="bi bi-telephone ms-2 me-1"></i><span th:text="${user.phone}">phone</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/profile}" class="btn btn-outline-gold btn-sm px-3 py-2">
+                <i class="bi bi-person-gear me-1"></i>Manage Profile
+            </a>
+            <a th:href="@{/hotels}" class="btn btn-gold btn-sm px-3 py-2">
+                <i class="bi bi-plus-circle me-1"></i>New Booking
+            </a>
+        </div>
+    </div>
+</section>
+
+<main class="container py-4">
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="se-stat-card d-flex align-items-center gap-3">
+                <span class="se-stat-icon"><i class="bi bi-calendar2-check"></i></span>
+                <div>
+                    <span class="small text-muted d-block">Total Bookings</span>
+                    <span class="fs-3 fw-bold" th:text="${#lists.size(allBookings)}">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="se-stat-card d-flex align-items-center gap-3">
+                <span class="se-stat-icon"><i class="bi bi-luggage"></i></span>
+                <div>
+                    <span class="small text-muted d-block">Upcoming Stays</span>
+                    <span class="fs-3 fw-bold text-success" th:text="${#lists.size(upcomingBookings)}">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="se-stat-card d-flex align-items-center gap-3">
+                <span class="se-stat-icon"><i class="bi bi-wallet2"></i></span>
+                <div>
+                    <span class="small text-muted d-block">Total Active Spend</span>
+                    <span class="fs-3 fw-bold text-primary">₹<span th:text="${#numbers.formatDecimal(totalSpent, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <section class="mb-5">
+        <h3 class="font-display fw-bold mb-3">Upcoming Reservations</h3>
+        <div th:if="${#lists.isEmpty(upcomingBookings)}" class="se-card p-5 text-center">
+            <i class="bi bi-calendar-heart fs-1 text-warning"></i>
+            <h5 class="mt-3 fw-bold">No Upcoming Stays</h5>
+            <p class="small text-muted mb-3">Ready for your next escape? Explore luxury properties across Goa, Jaipur, Mumbai, and Bengaluru.</p>
+            <a th:href="@{/hotels}" class="btn btn-gold px-4">Explore Hotels</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(upcomingBookings)}">
+            <div class="col-lg-6" th:each="b : ${upcomingBookings}">
+                <div class="se-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="font-monospace small fw-bold text-warning" th:text="${b.bookingCode}">SE-2026</span>
+                            <h5 class="font-display fw-bold mb-0" th:text="${b.hotel.name}">Hotel</h5>
+                            <span class="small text-muted" th:text="${b.room.roomType + ' · ' + b.hotel.city}">Room</span>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2"
+                              th:classappend="${b.status.name() == 'PENDING_PAYMENT'} ? 'text-bg-warning' : 'text-bg-success'"
+                              th:text="${b.status}">CONFIRMED</span>
+                    </div>
+
+                    <div class="rounded-3 bg-light p-3 small row g-2 my-2">
+                        <div class="col-6">
+                            <span class="text-muted d-block">Check-in</span>
+                            <strong th:text="${b.checkInDate}">date</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Check-out</span>
+                            <strong th:text="${b.checkOutDate}">date</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Total Price</span>
+                            <strong>₹<span th:text="${#numbers.formatDecimal(b.totalPrice, 0, 'COMMA', 2, 'POINT')}">0</span></strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Payment Status</span>
+                            <strong th:text="${b.payment != null ? b.payment.paymentStatus : 'PENDING'}">PAID</strong>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-2 d-flex flex-wrap gap-2">
+                        <a th:href="@{/bookings/{id}(id=${b.id})}" class="btn btn-navy btn-sm px-3">View Details</a>
+                        <a th:if="${b.status.name() == 'PENDING_PAYMENT'}" th:href="@{/payments/{id}(id=${b.id})}" class="btn btn-gold btn-sm px-3">Pay Now</a>
+                        <form th:action="@{/bookings/{id}/cancel(id=${b.id})}" method="post"
+                              onsubmit="return confirm('Cancel booking ' + '[[${b.bookingCode}]]' + '?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm px-3">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking History -->
+    <section>
+        <h3 class="font-display fw-bold mb-3">Booking History</h3>
+        <div class="se-card p-3 p-md-4">
+            <div th:if="${#lists.isEmpty(historyBookings)}" class="text-center text-muted small py-3">
+                No past or cancelled bookings yet.
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(historyBookings)}">
+                <table class="table align-middle mb-0 small">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Hotel &amp; Room</th>
+                        <th>Dates</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${historyBookings}">
+                        <td class="font-monospace fw-bold" th:text="${h.bookingCode}">SE-2026</td>
+                        <td>
+                            <strong class="d-block" th:text="${h.hotel.name}">Hotel</strong>
+                            <span class="text-muted" th:text="${h.room.roomType}">Room</span>
+                        </td>
+                        <td th:text="${h.checkInDate + ' → ' + h.checkOutDate}">Dates</td>
+                        <td class="fw-bold">₹<span th:text="${#numbers.formatDecimal(h.totalPrice, 0, 'COMMA', 2, 'POINT')}">0</span></td>
+                        <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${h.status.name() == 'CANCELLED'} ? 'text-bg-danger' : 'text-bg-secondary'"
+                                  th:text="${h.status}">Status</span>
+                        </td>
+                        <td th:text="${h.payment != null ? h.payment.paymentStatus : 'N/A'}">Status</td>
+                        <td class="text-end">
+                            <a th:href="@{/bookings/{id}(id=${h.id})}" class="btn btn-outline-secondary btn-sm">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
