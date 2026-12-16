@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments/layout :: head(${hotel.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('hotels')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb" class="mb-3 small">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/hotels}">Hotels</a></li>
+            <li class="breadcrumb-item active" th:text="${hotel.name}">Hotel</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="se-pill-gold"><i class="bi bi-star-fill"></i> <span th:text="${hotel.starRating}">5</span>-Star Property</span>
+                <span class="badge text-bg-light border text-dark">
+                    <i class="bi bi-award text-warning me-1"></i>
+                    Guest Score: <strong th:text="${hotel.averageReviewRating}">4.9</strong>/5
+                </span>
+            </div>
+            <h1 class="fw-bold mb-1" th:text="${hotel.name}">Hotel Name</h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-geo-alt-fill text-warning me-1"></i>
+                <span th:text="${hotel.address}">Address</span>
+            </p>
+        </div>
+        <div class="text-md-end">
+            <span class="small text-muted d-block">Rooms starting from</span>
+            <span class="fs-2 fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(hotel.startingPrice, 0, 'COMMA', 0, 'POINT')}">6,200</span></span>
+            <span class="small text-muted">/ night</span>
+        </div>
+    </div>
+
+    <!-- Image Gallery -->
+    <div class="row g-3 mb-5">
+        <div class="col-lg-8">
+            <div class="rounded-4 overflow-hidden shadow-sm" style="height: 410px;">
+                <img id="mainGalleryImage" th:src="@{${hotel.imageUrl}}" th:alt="${hotel.name}" class="w-100 h-100 object-fit-cover">
+            </div>
+        </div>
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <div th:each="img, iter : ${hotel.galleryImageList}" th:if="${iter.index > 0 && iter.index < 3}"
+                 class="rounded-4 overflow-hidden shadow-sm flex-fill" style="height: 197px; cursor: pointer;"
+                 th:attr="onclick=|document.getElementById('mainGalleryImage').src='${img}'|">
+                <img th:src="@{${img}}" alt="Gallery preview" class="w-100 h-100 object-fit-cover">
+            </div>
+        </div>
+    </div>
+
+    <!-- Description & Facilities -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="se-card p-4">
+                <h4 class="font-display fw-bold mb-3">About This Property</h4>
+                <p class="text-secondary lh-lg mb-4" th:text="${hotel.description}">Description</p>
+                <h6 class="fw-bold text-uppercase small text-muted mb-3">Hotel Facilities</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="se-facility-chip py-2 px-3" th:each="fac : ${hotel.facilityList}">
+                        <i class="bi bi-check2-circle text-warning"></i>
+                        <span th:text="${fac}">Facility</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="se-card p-4 h-100" style="background: #0B1F3A; color: white;">
+                <h5 class="font-display fw-bold text-warning mb-3">Check Live Availability</h5>
+                <form th:action="@{/hotels/{id}(id=${hotel.id})}" method="get" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label small text-white-50">Check-in Date</label>
+                        <input type="date" id="detailCheckIn" name="checkIn" th:value="${checkIn}"
+                               th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                               data-checkin-for="#detailCheckOut" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label small text-white-50">Check-out Date</label>
+                        <input type="date" id="detailCheckOut" name="checkOut" th:value="${checkOut}" class="form-control">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Guests</label>
+                            <input type="number" name="guests" min="1" max="8" th:value="${guests}" class="form-control">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Rooms</label>
+                            <input type="number" name="rooms" min="1" max="5" th:value="${numRooms}" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 mt-2 py-2">
+                        Refresh Room Availability
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Room Types -->
+    <section id="rooms" class="mb-5">
+        <div class="mb-3">
+            <span class="se-pill-gold mb-2">Room Selection</span>
+            <h2 class="fw-bold">Available Room Types</h2>
+            <p class="small text-muted">
+                Showing live availability for <strong th:text="${checkIn}">check-in</strong> to <strong th:text="${checkOut}">check-out</strong>
+            </p>
+        </div>
+
+        <div class="d-flex flex-column gap-4">
+            <div class="se-card p-3 p-md-4" th:each="room : ${hotel.rooms}">
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-4">
+                        <img th:src="@{${room.imageUrl}}" th:alt="${room.roomType}" class="w-100 rounded-3 object-fit-cover" style="height: 210px;">
+                    </div>
+                    <div class="col-md-5">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge text-bg-secondary" th:text="'Room #' + ${room.roomNumber}">#101</span>
+                            <span th:with="avail=${availableUnitsMap[room.id]}"
+                                  th:classappend="${avail > 0} ? 'text-bg-success' : 'text-bg-danger'"
+                                  class="badge rounded-pill">
+                                <span th:if="${avail > 0}" th:text="${avail + ' unit(s) available'}">Available</span>
+                                <span th:if="${avail == 0}">Sold Out / Unavailable</span>
+                            </span>
+                        </div>
+                        <h4 class="font-display fw-bold mb-2" th:text="${room.roomType}">Deluxe Room</h4>
+                        <p class="small text-muted mb-3" th:text="${room.description}">Room description</p>
+                        <div class="d-flex flex-wrap gap-3 small text-dark mb-3">
+                            <span><i class="bi bi-people text-warning me-1"></i>Max <strong th:text="${room.maxGuests}">2</strong> Guests</span>
+                            <span><i class="bi bi-arrows-fullscreen text-warning me-1"></i><strong th:text="${room.sizeSqFt}">390</strong> sq ft</span>
+                            <span><i class="bi bi-moon-stars text-warning me-1"></i><strong th:text="${room.bedType}">King</strong></span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1.5">
+                            <span class="se-facility-chip" th:each="rf : ${room.facilityList}" th:text="${rf}">Wi-Fi</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-md-end border-start-md">
+                        <span class="small text-muted d-block">Nightly Rate</span>
+                        <div class="fs-3 fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT')}">6,200</span></div>
+                        <span class="small text-muted d-block mb-3">+ 12% taxes &amp; fees</span>
+
+                        <a th:if="${availableUnitsMap[room.id] > 0}"
+                           th:href="@{/bookings/new(roomId=${room.id}, checkIn=${checkIn}, checkOut=${checkOut}, guests=${guests}, numRooms=${numRooms})}"
+                           class="btn btn-gold w-100 py-2.5">
+                            Book Now <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <button th:if="${availableUnitsMap[room.id] == 0}" type="button" class="btn btn-secondary w-100 py-2.5" disabled>
+                            Unavailable for Dates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="mb-4">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h3 class="font-display fw-bold mb-3">Guest Reviews (<span th:text="${#lists.size(reviews)}">0</span>)</h3>
+                <div th:if="${#lists.isEmpty(reviews)}" class="se-card p-4 text-muted small">
+                    No guest reviews yet. Be the first to review your stay!
+                </div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="se-card p-4" th:each="rev : ${reviews}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong th:text="${rev.user.fullName}">Guest</strong>
+                            <span class="text-warning small">
+                                <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, rev.rating)}"></i>
+                            </span>
+                        </div>
+                        <h6 class="fw-bold mb-1" th:text="${rev.title}">Title</h6>
+                        <p class="small text-muted mb-0" th:text="${rev.comment}">Comment</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="se-card p-4">
+                    <h5 class="font-display fw-bold mb-3">Write a Review</h5>
+                    <div sec:authorize="!isAuthenticated()" class="alert alert-light border small mb-0">
+                        Please <a th:href="@{/login}" class="fw-bold">sign in</a> to share your experience at <span th:text="${hotel.name}">this hotel</span>.
+                    </div>
+                    <form sec:authorize="isAuthenticated()" th:action="@{/hotels/{id}/reviews(id=${hotel.id})}"
+                          th:object="${reviewForm}" method="post" class="d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small fw-semibold">Rating</label>
+                            <select th:field="*{rating}" class="form-select">
+                                <option value="5">5 Stars — Exceptional</option>
+                                <option value="4">4 Stars — Very Good</option>
+                                <option value="3">3 Stars — Comfortable</option>
+                                <option value="2">2 Stars — Fair</option>
+                                <option value="1">1 Star — Needs Improvement</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Headline</label>
+                            <input type="text" th:field="*{title}" class="form-control" placeholder="Summarize your stay" required>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Review</label>
+                            <textarea th:field="*{comment}" rows="3" class="form-control" placeholder="Share highlights about the room, service, and location..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-navy">Publish Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

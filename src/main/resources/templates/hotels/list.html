@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Explore Hotels')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('hotels')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="text-white py-4" style="background: linear-gradient(120deg, #0B1F3A, #14325B);">
+    <div class="container py-2">
+        <span class="se-pill-gold mb-2">Hotel Directory</span>
+        <h1 class="fw-bold mb-1">Explore Our Hotels &amp; Resorts</h1>
+        <p class="text-white-50 mb-0 small">Filter by city, star rating, nightly budget, and signature facilities</p>
+    </div>
+</section>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <aside class="col-lg-3">
+            <div class="se-card p-4 sticky-top" style="top: 84px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="font-display fw-bold mb-0">Filter Stays</h5>
+                    <a th:href="@{/hotels}" class="small text-decoration-none">Reset</a>
+                </div>
+
+                <form th:action="@{/hotels}" method="get" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Keyword</label>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Hotel name or area...">
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">City</label>
+                        <select name="city" class="form-select form-select-sm">
+                            <option value="">All Cities</option>
+                            <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${selectedCity == c}"></option>
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Check-in</label>
+                            <input type="date" id="listCheckIn" name="checkIn" th:value="${checkIn}" data-checkin-for="#listCheckOut" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Check-out</label>
+                            <input type="date" id="listCheckOut" name="checkOut" th:value="${checkOut}" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Guests</label>
+                            <input type="number" name="guests" min="1" max="8" th:value="${guests}" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Rooms</label>
+                            <input type="number" name="rooms" min="1" max="5" th:value="${numRooms}" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Minimum Star Rating</label>
+                        <select name="minStars" class="form-select form-select-sm">
+                            <option value="">Any Rating</option>
+                            <option value="5" th:selected="${selectedStars == 5}">5-Star Luxury</option>
+                            <option value="4" th:selected="${selectedStars == 4}">4-Star &amp; Above</option>
+                            <option value="3" th:selected="${selectedStars == 3}">3-Star &amp; Above</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Max Starting Price (₹)</label>
+                        <input type="number" name="maxPrice" step="500" th:value="${maxPrice}" class="form-control form-control-sm" placeholder="e.g. 12000">
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Facility</label>
+                        <select name="facility" class="form-select form-select-sm">
+                            <option value="">Any Facility</option>
+                            <option value="Pool" th:selected="${selectedFacility == 'Pool'}">Swimming Pool</option>
+                            <option value="Sea View" th:selected="${selectedFacility == 'Sea View'}">Sea View</option>
+                            <option value="Spa" th:selected="${selectedFacility == 'Spa'}">Spa &amp; Wellness</option>
+                            <option value="Free Wi-Fi" th:selected="${selectedFacility == 'Free Wi-Fi'}">Free Wi-Fi</option>
+                            <option value="Breakfast" th:selected="${selectedFacility == 'Breakfast'}">Breakfast Included</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 mt-1">Apply Filters</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Hotel Cards -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="mb-0 small text-muted">
+                    Found <strong th:text="${#lists.size(hotels)}">0</strong> matching hotels for
+                    <strong th:text="${checkIn}">date</strong> to <strong th:text="${checkOut}">date</strong>
+                </p>
+            </div>
+
+            <div th:if="${#lists.isEmpty(hotels)}" class="se-card p-5 text-center">
+                <i class="bi bi-building-x fs-1 text-warning"></i>
+                <h4 class="mt-3 fw-bold">No Hotels Match Your Filters</h4>
+                <p class="text-muted small">Try clearing your budget or facility filters to see all available properties.</p>
+                <a th:href="@{/hotels}" class="btn btn-navy px-4">Show All Hotels</a>
+            </div>
+
+            <div class="d-flex flex-column gap-4" th:if="${!#lists.isEmpty(hotels)}">
+                <div class="se-card" th:each="hotel : ${hotels}">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            <div class="h-100" style="min-height: 230px;">
+                                <img th:src="@{${hotel.imageUrl}}" th:alt="${hotel.name}" class="w-100 h-100 object-fit-cover">
+                            </div>
+                        </div>
+                        <div class="col-md-8 p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <span class="small fw-bold text-warning">
+                                        <i class="bi bi-geo-alt-fill me-1"></i><span th:text="${hotel.city}">City</span>
+                                    </span>
+                                    <h4 class="font-display fw-bold mb-1" th:text="${hotel.name}">Hotel Name</h4>
+                                    <p class="small text-muted mb-2" th:text="${hotel.address}">Address</p>
+                                </div>
+                                <div class="text-end shrink-0">
+                                    <span class="badge text-bg-dark px-2.5 py-2 rounded-pill">
+                                        <i class="bi bi-star-fill text-warning me-1"></i>
+                                        <span th:text="${hotel.starRating}">5</span>-Star
+                                    </span>
+                                </div>
+                            </div>
+
+                            <p class="small text-secondary mb-3" th:text="${#strings.abbreviate(hotel.description, 155)}">Description</p>
+
+                            <div class="d-flex flex-wrap gap-1.5 mb-3">
+                                <span class="se-facility-chip" th:each="fac, iter : ${hotel.facilityList}" th:if="${iter.index < 5}" th:text="${fac}">Facility</span>
+                            </div>
+
+                            <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <span class="small text-muted d-block">Starting from</span>
+                                    <span class="fs-4 fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(hotel.startingPrice, 0, 'COMMA', 0, 'POINT')}">6,200</span></span>
+                                    <span class="small text-muted">/ night + taxes</span>
+                                </div>
+                                <a th:href="@{/hotels/{id}(id=${hotel.id}, checkIn=${checkIn}, checkOut=${checkOut}, guests=${guests}, rooms=${numRooms})}"
+                                   class="btn btn-gold px-4 py-2">
+                                    View Details &amp; Rooms <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

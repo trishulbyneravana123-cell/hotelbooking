@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Home')}"> </head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<!-- Hero & Search Bar -->
+<section class="se-hero" style="background-image: url('/images/hero-hotel.jpg');">
+    <div class="se-hero-overlay"></div>
+    <div class="container position-relative py-5">
+        <div class="row">
+            <div class="col-lg-8 text-white se-animate-in">
+                <span class="se-pill-gold mb-3">
+                    <i class="bi bi-stars"></i> Best Rate Guarantee · Instant Confirmation
+                </span>
+                <h1 class="display-4 fw-bold lh-sm mb-3">
+                    Discover Timeless Luxury &amp; Effortless Stays Across India
+                </h1>
+                <p class="lead text-white-50 mb-4" style="max-width: 620px;">
+                    Explore handpicked palace havelis, beachfront villas, and modern urban sanctuaries with live room availability and zero hidden fees.
+                </p>
+            </div>
+        </div>
+
+        <!-- Search Widget -->
+        <div class="se-search-glass p-3 p-md-4 mt-2 se-animate-in">
+            <form th:action="@{/hotels}" method="get" class="row g-3 align-items-end" data-loading="true">
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Destination / Hotel</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-geo-alt text-warning"></i></span>
+                        <input type="text" name="keyword" list="cityOptions" class="form-control border-start-0 bg-light"
+                               placeholder="Goa, Jaipur, Mumbai...">
+                    </div>
+                    <datalist id="cityOptions">
+                        <option th:each="c : ${cities}" th:value="${c}"></option>
+                    </datalist>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Check-in</label>
+                    <input type="date" id="homeCheckIn" name="checkIn" class="form-control bg-light"
+                           th:value="${defaultCheckIn}" th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                           data-checkin-for="#homeCheckOut" required>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Check-out</label>
+                    <input type="date" id="homeCheckOut" name="checkOut" class="form-control bg-light"
+                           th:value="${defaultCheckOut}" required>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-1">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Guests</label>
+                    <select name="guests" class="form-select bg-light">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-1">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Rooms</label>
+                    <select name="rooms" class="form-select bg-light">
+                        <option value="1" selected>1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <button type="submit" class="btn btn-gold w-100 py-2.5 fs-6">
+                        <i class="bi bi-search me-2"></i>Search Hotels
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Hotels -->
+<section class="container py-5 mt-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+        <div>
+            <span class="se-pill-gold mb-2"><i class="bi bi-award"></i> Signature Collection</span>
+            <h2 class="fw-bold mb-1">Featured Luxury Hotels</h2>
+            <p class="text-muted mb-0">Top-rated StayEase properties curated for unforgettable stays</p>
+        </div>
+        <a th:href="@{/hotels}" class="btn btn-navy btn-sm px-4 py-2 mt-3 mt-md-0">
+            View All Hotels <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3" th:each="hotel : ${featuredHotels}">
+            <div class="se-card h-100 d-flex flex-column">
+                <div class="se-card-img-wrap">
+                    <img th:src="@{${hotel.imageUrl}}" th:alt="${hotel.name}">
+                    <span class="position-absolute top-0 start-0 m-3 badge rounded-pill text-bg-dark bg-opacity-75 px-3 py-2">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
+                        <span th:text="${hotel.starRating}">5</span>-Star
+                    </span>
+                </div>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="small fw-semibold text-warning mb-1">
+                        <i class="bi bi-geo-alt-fill me-1"></i><span th:text="${hotel.city}">City</span>
+                    </div>
+                    <h5 class="font-display fw-bold mb-2" th:text="${hotel.name}">Hotel Name</h5>
+                    <p class="small text-muted mb-3" th:text="${#strings.abbreviate(hotel.description, 92)}">Description</p>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <span class="se-facility-chip" th:each="fac, iter : ${hotel.facilityList}" th:if="${iter.index < 3}" th:text="${fac}">Wi-Fi</span>
+                    </div>
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small text-muted d-block">From</span>
+                            <span class="fw-bold fs-5 text-dark">₹<span th:text="${#numbers.formatDecimal(hotel.startingPrice, 0, 'COMMA', 0, 'POINT')}">6,500</span></span>
+                            <span class="small text-muted">/night</span>
+                        </div>
+                        <a th:href="@{/hotels/{id}(id=${hotel.id})}" class="btn btn-navy btn-sm px-3 py-2">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Destinations -->
+<section class="bg-white py-5 border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="se-pill-gold mb-2"><i class="bi bi-compass"></i> Explore India</span>
+            <h2 class="fw-bold">Popular Destinations</h2>
+            <p class="text-muted">Handpicked escapes from coastal Goa to royal Rajasthan</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <a th:href="@{/hotels(city='Goa')}" class="se-destination-card shadow-sm">
+                    <img src="/images/hotel-goa.jpg" alt="Goa">
+                    <div class="se-destination-overlay">
+                        <span class="small text-warning fw-bold text-uppercase">Coastal Paradise</span>
+                        <h4 class="font-display fw-bold mb-0">Goa</h4>
+                        <span class="small text-white-50">Beachfront Resorts &amp; Pool Villas</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a th:href="@{/hotels(city='Jaipur')}" class="se-destination-card shadow-sm">
+                    <img src="/images/hotel-jaipur.jpg" alt="Jaipur">
+                    <div class="se-destination-overlay">
+                        <span class="small text-warning fw-bold text-uppercase">Royal Heritage</span>
+                        <h4 class="font-display fw-bold mb-0">Jaipur</h4>
+                        <span class="small text-white-50">Sandstone Havelis &amp; Courtyards</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a th:href="@{/hotels(city='Mumbai')}" class="se-destination-card shadow-sm">
+                    <img src="/images/hotel-mumbai.jpg" alt="Mumbai">
+                    <div class="se-destination-overlay">
+                        <span class="small text-warning fw-bold text-uppercase">Harbour Skyline</span>
+                        <h4 class="font-display fw-bold mb-0">Mumbai</h4>
+                        <span class="small text-white-50">Marine Drive Seafront Towers</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a th:href="@{/hotels(city='Bengaluru')}" class="se-destination-card shadow-sm">
+                    <img src="/images/hotel-bengaluru.jpg" alt="Bengaluru">
+                    <div class="se-destination-overlay">
+                        <span class="small text-warning fw-bold text-uppercase">Garden City</span>
+                        <h4 class="font-display fw-bold mb-0">Bengaluru</h4>
+                        <span class="small text-white-50">Botanical Luxury &amp; Executive Suites</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Special Offers -->
+<section class="container py-5">
+    <div class="rounded-4 p-4 p-lg-5 text-white shadow" style="background: linear-gradient(120deg, #0B1F3A 0%, #14325B 70%, #244C7E 100%);">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="se-pill-gold mb-3"><i class="bi bi-gift"></i> Seasonal Privileges</span>
+                <h2 class="fw-bold mb-2">Direct Booking Benefits Included on Every Stay</h2>
+                <p class="text-white-50 mb-3">
+                    Reserve directly on StayEase for complimentary artisan breakfast, flexible date modifications, priority early check-in, and zero hidden booking fees.
+                </p>
+                <div class="d-flex flex-wrap gap-3 small">
+                    <span><i class="bi bi-check-circle-fill text-warning me-1"></i> Complimentary Breakfast</span>
+                    <span><i class="bi bi-check-circle-fill text-warning me-1"></i> Instant Confirmation Code</span>
+                    <span><i class="bi bi-check-circle-fill text-warning me-1"></i> Flexible Cancellation</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a th:href="@{/rooms}" class="btn btn-gold btn-lg px-4 py-3">
+                    Explore Rooms &amp; Rates <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews -->
+<section class="container pb-5">
+    <div class="text-center mb-4">
+        <span class="se-pill-gold mb-2"><i class="bi bi-chat-quote"></i> Verified Guests</span>
+        <h2 class="fw-bold">What Our Guests Say</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4" th:each="rev, iter : ${reviews}" th:if="${iter.index < 3}">
+            <div class="se-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="text-warning small">
+                        <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, rev.rating)}"></i>
+                    </div>
+                    <span class="small text-muted" th:text="${rev.hotel.city}">City</span>
+                </div>
+                <h6 class="fw-bold mb-2" th:text="${rev.title}">Review Title</h6>
+                <p class="small text-muted mb-3" th:text="${rev.comment}">Comment</p>
+                <div class="mt-auto d-flex align-items-center gap-2 pt-2 border-top small">
+                    <i class="bi bi-person-check-fill text-warning fs-5"></i>
+                    <div>
+                        <strong class="d-block" th:text="${rev.user.fullName}">Guest</strong>
+                        <span class="text-muted" th:text="${rev.hotel.name}">Hotel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

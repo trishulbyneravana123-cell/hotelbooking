@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Booking Details')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <span class="badge rounded-pill px-3 py-2"
+                      th:classappend="${booking.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${booking.status.name() == 'PENDING_PAYMENT'} ? 'text-bg-warning' : 'text-bg-success')"
+                      th:text="${booking.status}">CONFIRMED</span>
+            </div>
+
+            <div class="se-card p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4">
+                    <div>
+                        <span class="small text-muted font-monospace" th:text="${booking.bookingCode}">SE-2026</span>
+                        <h2 class="font-display fw-bold mb-1" th:text="${booking.hotel.name}">Hotel</h2>
+                        <p class="small text-muted mb-0" th:text="${booking.hotel.address}">Address</p>
+                    </div>
+                    <div class="text-md-end mt-2 mt-md-0">
+                        <span class="small text-muted d-block">Total Amount</span>
+                        <span class="fs-3 fw-bold">₹<span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 2, 'POINT')}">0</span></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 small mb-4">
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Room Category</span>
+                        <strong th:text="${booking.room.roomType + ' (#' + booking.room.roomNumber + ')'}">Room</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Check-in</span>
+                        <strong th:text="${booking.checkInDate}">Date</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Check-out</span>
+                        <strong th:text="${booking.checkOutDate}">Date</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Guests &amp; Rooms</span>
+                        <strong th:text="${booking.numGuests + ' guest(s) · ' + booking.numRooms + ' room(s)'}">2 guests</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Payment Method</span>
+                        <strong th:text="${booking.payment != null ? booking.payment.paymentMethod : 'N/A'}">Method</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Payment Status</span>
+                        <strong th:text="${booking.payment != null ? booking.payment.paymentStatus : 'N/A'}">Status</strong>
+                    </div>
+                    <div class="col-12" th:if="${booking.specialRequests != null && !booking.specialRequests.isBlank()}">
+                        <span class="text-muted d-block">Special Requests</span>
+                        <strong th:text="${booking.specialRequests}">None</strong>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:if="${booking.status.name() == 'PENDING_PAYMENT'}" th:href="@{/payments/{id}(id=${booking.id})}" class="btn btn-gold px-4">
+                        Complete Payment
+                    </a>
+                    <form th:if="${booking.status.name() != 'CANCELLED'}" th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post"
+                          onsubmit="return confirm('Cancel this reservation?');">
+                        <button type="submit" class="btn btn-outline-danger px-4">Cancel Booking</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

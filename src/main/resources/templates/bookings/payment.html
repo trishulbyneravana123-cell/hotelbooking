@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Simulated Payment')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-5">
+    <div class="mb-4">
+        <span class="se-pill-gold mb-2">Step 2 of 2 · Simulated Academic Payment</span>
+        <h1 class="fw-bold">Complete Reservation Payment</h1>
+        <p class="small text-muted mb-0">Academic simulation only — no real financial transaction is executed.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="se-card p-4 p-md-5">
+                <form th:action="@{/payments/{id}(id=${booking.id})}" th:object="${paymentForm}" method="post" data-loading="true">
+                    <h5 class="font-display fw-bold mb-3">Choose Payment Method</h5>
+
+                    <div class="d-flex flex-column gap-3 mb-4">
+                        <label class="border rounded-3 p-3 d-flex align-items-start gap-3 cursor-pointer bg-light">
+                            <input type="radio" th:field="*{paymentMethod}" value="SIMULATED_CARD" class="form-check-input mt-1" checked onchange="togglePaymentFields()">
+                            <div>
+                                <strong class="d-block"><i class="bi bi-credit-card-2-front text-warning me-2"></i>Simulated Credit / Debit Card</strong>
+                                <span class="small text-muted">Instant simulated card authorization — marks payment as PAID</span>
+                            </div>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-start gap-3 cursor-pointer bg-light">
+                            <input type="radio" th:field="*{paymentMethod}" value="SIMULATED_UPI" class="form-check-input mt-1" onchange="togglePaymentFields()">
+                            <div>
+                                <strong class="d-block"><i class="bi bi-qr-code-scan text-warning me-2"></i>Simulated UPI Payment</strong>
+                                <span class="small text-muted">Instant simulated UPI confirmation — marks payment as PAID</span>
+                            </div>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-start gap-3 cursor-pointer bg-light">
+                            <input type="radio" th:field="*{paymentMethod}" value="CASH_ON_ARRIVAL" class="form-check-input mt-1" onchange="togglePaymentFields()">
+                            <div>
+                                <strong class="d-block"><i class="bi bi-cash-stack text-warning me-2"></i>Cash on Arrival (Pay at Hotel Desk)</strong>
+                                <span class="small text-muted">Confirms reservation immediately with payment status PENDING until check-in</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Card Inputs -->
+                    <div id="cardFields" class="row g-3 mb-4 p-3 rounded-3 border bg-white">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Cardholder Name</label>
+                            <input type="text" th:field="*{cardHolderName}" class="form-control" placeholder="e.g. Aarav Sharma" value="Demo Cardholder">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Simulated Card Number (16 digits)</label>
+                            <input type="text" th:field="*{cardNumber}" class="form-control" placeholder="4532 1100 8821 4242" value="4532 1100 8821 4242">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Expiry (MM/YY)</label>
+                            <input type="text" th:field="*{cardExpiry}" class="form-control" placeholder="08/29" value="08/29">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">CVV</label>
+                            <input type="password" th:field="*{cardCvv}" class="form-control" placeholder="123" value="123">
+                        </div>
+                    </div>
+
+                    <!-- UPI Input -->
+                    <div id="upiFields" class="mb-4 p-3 rounded-3 border bg-white d-none">
+                        <label class="form-label small fw-semibold">Simulated UPI ID</label>
+                        <input type="text" th:field="*{upiId}" class="form-control" placeholder="stayease@okaxis" value="guest@stayease">
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-lg w-100 py-3">
+                        <i class="bi bi-lock-fill me-2"></i>Confirm &amp; Complete Booking (₹<span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 2, 'POINT')}">13,888</span>)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="col-lg-5">
+            <div class="se-card p-4">
+                <span class="badge text-bg-dark mb-2" th:text="${booking.bookingCode}">SE-2026</span>
+                <h4 class="font-display fw-bold mb-1" th:text="${booking.hotel.name}">Hotel</h4>
+                <p class="small text-muted mb-3" th:text="${booking.room.roomType + ' · ' + booking.hotel.city}">Room</p>
+
+                <div class="rounded-3 bg-light p-3 small d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Guest Name</span>
+                        <strong th:text="${booking.customerName}">Name</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Check-in</span>
+                        <strong th:text="${booking.checkInDate}">Date</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Check-out</span>
+                        <strong th:text="${booking.checkOutDate}">Date</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Stay</span>
+                        <strong th:text="${booking.numNights + ' nights · ' + booking.numRooms + ' room(s)'}">2 nights</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Taxes &amp; GST (12%)</span>
+                        <strong>₹<span th:text="${#numbers.formatDecimal(booking.taxAmount, 0, 'COMMA', 2, 'POINT')}">0</span></strong>
+                    </div>
+                    <hr class="my-1">
+                    <div class="d-flex justify-content-between fs-5">
+                        <span class="fw-bold">Total Amount</span>
+                        <strong class="text-primary">₹<span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 2, 'POINT')}">0</span></strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+function togglePaymentFields() {
+    const selected = document.querySelector("input[name='paymentMethod']:checked")?.value;
+    document.getElementById("cardFields").classList.toggle("d-none", selected !== "SIMULATED_CARD");
+    document.getElementById("upiFields").classList.toggle("d-none", selected !== "SIMULATED_UPI");
+}
+document.addEventListener("DOMContentLoaded", togglePaymentFields);
+</script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
