@@ -37,3 +37,6 @@ build/
 Thumbs.db
 *.log
 .env
+
+.vercel
+.env*
