@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --bg-alabaster: #faf8f5;
+  --surface-white: #ffffff;
+  --ink-obsidian: #111827;
+  --ink-muted: #57606f;
+  --accent-gold: #b8893b;
+  --accent-gold-dark: #946c27;
+  --border-stone: #e6dfd3;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-alabaster);
+  color: var(--ink-obsidian);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
